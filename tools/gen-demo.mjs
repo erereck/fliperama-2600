@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { assemble } from './asm.mjs';
+let src = readFileSync(new URL('./demo.asm', import.meta.url), 'utf8');
+const dir = [];
+for (let n = 0; n < 16; n++) dir.push((n & 1 ? 0xC0 : 0) | (n & 2 ? 0x30 : 0) | (n & 4 ? 0x0C : 0) | (n & 8 ? 0x03 : 0));
+const band = [];
+for (let y = 0; y < 96; y++) band.push(y >= 88 && y <= 91 ? 1 : y >= 82 && y <= 85 ? 2 : y >= 3 && y <= 6 ? 3 : 0);
+src += '\nDirPF:\n' + dir.map(v => `    .byte ${v}`).join('\n') + '\nBandTab:\n' + band.map(v => `    .byte ${v}`).join('\n') + '\n.org $FFFC\n    .word Start\n    .word Start\n';
+const { bin, sym } = assemble(src);
+writeFileSync(new URL('../test/roms/demo.a26', import.meta.url), bin);
+writeFileSync(new URL('../src/ui/demo.js', import.meta.url), `// Original controller-test cartridge, assembled from tools/demo.asm\nexport const DEMO_ROM = '${Buffer.from(bin).toString('base64')}';\n`);
+console.log('demo assembled; code ends at $' + sym.Shape.toString(16), 'tables at $' + sym.DirPF.toString(16));

@@ -1,0 +1,9 @@
+# ROMs and test output never go in the repo
+test/roms/
+test/out/
+*.a26
+*.bin
+*.zip
+dist/
+.claude/
+node_modules/
